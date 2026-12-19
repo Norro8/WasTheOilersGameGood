@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <title>Was The Oilers Game Good</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+        <link rel="icon" type="image/svg+xml" href="https://assets.nhle.com/logos/nhl/svg/EDM_light.svg">
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background-color: #f4f4f9;
+            }
+        </style>
+    </head>
+    <body>
+        <p id="app"></p>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => { GetGamesData(); });
+            async function GetGamesData() {
+                const response = await fetch("https://proxy.cors.dev/https://api-web.nhle.com/v1/club-schedule-season/EDM/20262027");
+                const gameData = await response.json();
+                const app = document.getElementById('app');
+                for(let i = gameData["games"].length - 1; i >= 0; i--) {
+                    let game = gameData["games"][i];
+                    if (Date.parse(game["startTimeUTC"]) <= Date.now()){
+                        let oilersScore = game["homeTeam"]["score"];
+                        let otherName = game["awayTeam"]["abbrev"];
+                        let otherScore = game["awayTeam"]["score"];
+                        if(game["homeTeam"]["abbrev"] != "EDM"){
+                            oilersScore = game["awayTeam"]["score"];
+                            otherName = game["homeTeam"]["abbrev"];
+                            otherScore = game["homeTeam"]["score"];
+                        }   
+                        app.textContent = oilersScore != otherScore ? (oilersScore > otherScore ? "Good Game" : "Bad Game") : "Tie";
+                        break;
+                    }
+                }
+            }
+        </script>
+     </body>
+</html>
