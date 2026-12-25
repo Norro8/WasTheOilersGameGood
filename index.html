@@ -13,22 +13,80 @@
                 font-family: Arial, sans-serif;
                 background-color: #f4f4f9;
             }
+            h1{
+                font-size: 50px;
+                text-align: center;
+            }
+            .container {
+                display: grid;
+                grid-template-columns: auto auto auto;
+                padding: 10px;
+                align-items: center;
+                place-items: center;
+            }
+            .container div {
+                padding: 10px;
+                font-size: 30px;
+                text-align: center;
+            }
+            .container img {
+                padding: 10px;
+                font-size: 20px;
+                width: 25vw;
+                min-width: 30%;
+                max-width: 200%;
+                height: auto;
+                text-align: center;
+            }
+            .container p {
+                padding: 10px;
+                font-size: 15px;
+                text-align: center;
+            }
+            summary {
+                font-size: 30px;
+            }
+            details{
+                text-align: center;
+            }
+            details p{
+                font-size: 25px;
+            }
         </style>
     </head>
     <body>
-                <details>
-  <summary>Click to reveal game</summary>
-  <p id="app"></p>
-</details>
+        <h1>Was the Oilers Game Good?</h1>
+        <div class="container">
+            <img id="homeTeamImg" src="https://assets.nhle.com/logos/nhl/svg/EDM_light.svg" alt="Home Logo">
+            <div>VS</div>
+            <img id="awayTeamImg" alt="Away Logo">
+            <div>Home</div>
+            <p id="gameDate">Game Date: 0000-00-00</p>
+            <div>Away</div>
+        </div>
+        
+        <details>
+            <summary>Click to reveal</summary>
+            <p id="app"></p>
+        </details>
+
         <script>
             document.addEventListener('DOMContentLoaded', () => { GetGamesData(); });
             async function GetGamesData() {
-                const response = await fetch("https://api-web.nhle.com/v1/club-schedule-season/EDM/20262027");
+                const response = await fetch("https://proxy.cors.dev/https://api-web.nhle.com/v1/club-schedule-season/EDM/20262027");
                 const gameData = await response.json();
                 const app = document.getElementById('app');
+                const homeTeamImg = document.getElementById('homeTeamImg');
+                const awayTeamImg = document.getElementById('awayTeamImg');
+                const gameDate = document.getElementById('gameDate');
                 for(let i = gameData["games"].length - 1; i >= 0; i--) {
                     let game = gameData["games"][i];
                     if (Date.parse(game["startTimeUTC"]) <= Date.now()){
+                        homeTeamImg.src = game["homeTeam"]["logo"];
+                        homeTeamImg.alt = game["homeTeam"]["abbrev"] + " Logo";
+                        awayTeamImg.src = game["awayTeam"]["logo"];
+                        awayTeamImg.alt = game["awayTeam"]["abbrev"] + " Logo";
+                        gameDate.textContent = "Game Date: " + game["gameDate"]
                         let oilersScore = game["homeTeam"]["score"];
                         let otherName = game["awayTeam"]["abbrev"];
                         let otherScore = game["awayTeam"]["score"];
